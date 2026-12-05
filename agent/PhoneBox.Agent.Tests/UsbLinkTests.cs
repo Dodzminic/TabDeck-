@@ -120,22 +120,23 @@ public class UsbLinkTests
         Assert.Null(UsbLink.ParseKey($"Row: 0 key={Key} extra\n"));
     }
 
-    private const string Owned = "Packages:\n  Package [net.oxog.phonebox.deskpanel] (1a2b3c):\n    versionName=0.9.24\n"
-        + "ContentProvider Authorities:\n  [net.oxog.phonebox.deskpanel.usb]:\n    Provider{3ec2f24 net.oxog.phonebox.deskpanel/.UsbKeyProvider}\n"
-        + "      applicationInfo=ApplicationInfo{a39b11a net.oxog.phonebox.deskpanel}\n";
+    private const string Owned = "Packages:\n  Package [io.github.dodzminic.tabdeck] (1a2b3c):\n    versionName=0.9.24\n"
+        + "ContentProvider Authorities:\n  [io.github.dodzminic.tabdeck.usb]:\n    Provider{3ec2f24 io.github.dodzminic.tabdeck/net.oxog.phonebox.deskpanel.UsbKeyProvider}\n"
+        + "      applicationInfo=ApplicationInfo{a39b11a io.github.dodzminic.tabdeck}\n";
 
     [Fact]
     public void TheKeyIsTrustedOnlyFromTheAppsOwnProvider()
     {
         Assert.True(UsbLink.OwnsKeyProvider(Owned));
         Assert.True(UsbLink.OwnsKeyProvider(Owned.Replace("\n", "\r\n")));
-        Assert.True(UsbLink.OwnsKeyProvider(Owned.Replace("/.UsbKeyProvider", "/net.oxog.phonebox.deskpanel.UsbKeyProvider")));
+        // the app id differs from the classes' package, so Android always lists the full class name
+        Assert.False(UsbLink.OwnsKeyProvider(Owned.Replace("/net.oxog.phonebox.deskpanel.UsbKeyProvider", "/.UsbKeyProvider")));
         // an older PhoneBox without the provider: the name may belong to another app, so no key is read
-        Assert.False(UsbLink.OwnsKeyProvider("Packages:\n  Package [net.oxog.phonebox.deskpanel] (1a2b3c):\n    versionName=0.9.23\n"));
+        Assert.False(UsbLink.OwnsKeyProvider("Packages:\n  Package [io.github.dodzminic.tabdeck] (1a2b3c):\n    versionName=0.9.23\n"));
         // another package's provider under the same name, or another class
-        Assert.False(UsbLink.OwnsKeyProvider(Owned.Replace("Provider{3ec2f24 net.oxog.phonebox.deskpanel/", "Provider{3ec2f24 com.evil.app/")));
+        Assert.False(UsbLink.OwnsKeyProvider(Owned.Replace("Provider{3ec2f24 io.github.dodzminic.tabdeck/", "Provider{3ec2f24 com.evil.app/")));
         Assert.False(UsbLink.OwnsKeyProvider(Owned.Replace("UsbKeyProvider}", "Other}")));
-        Assert.False(UsbLink.OwnsKeyProvider(Owned.Replace("[net.oxog.phonebox.deskpanel.usb]", "[net.oxog.phonebox.deskpanel.usb2]")));
+        Assert.False(UsbLink.OwnsKeyProvider(Owned.Replace("[io.github.dodzminic.tabdeck.usb]", "[io.github.dodzminic.tabdeck.usb2]")));
         Assert.False(UsbLink.OwnsKeyProvider(""));
     }
 
