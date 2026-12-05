@@ -1,3 +1,4 @@
+import { useSettings } from '../state/settings';
 import { Icon } from '@tabdeck/ui';
 import { greeting, dateLong } from '../lib/format';
 import { useNow } from '../lib/useNow';
@@ -5,7 +6,9 @@ import { useShallow } from 'zustand/react/shallow';
 import { useLive } from '../state/live';
 
 export function ConnectionPill({ onConnect }: { onConnect?: () => void }) {
-  const { status, via, pcName } = useLive(useShallow((s) => ({ status: s.status, via: s.via, pcName: s.pcName })));
+  const { status, via, pcName: livePc } = useLive(useShallow((s) => ({ status: s.status, via: s.via, pcName: s.pcName })));
+  const savedPc = useSettings((s) => s.pcName);
+  const pcName = livePc ?? savedPc;
   const text =
     status === 'connected'
       ? via === 'demo' ? 'Demo data' : `${via === 'usb' ? 'USB' : 'Wi-Fi'} · ${pcName ?? 'Laptop'}`

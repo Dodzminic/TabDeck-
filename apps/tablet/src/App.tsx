@@ -11,7 +11,8 @@ import { Stats } from './pages/Stats';
 import { Settings } from './pages/Settings';
 import { useSettings } from './state/settings';
 import { useTilt } from './lib/useTilt';
-import { isDemoBuild, startDemo } from './lib/session';
+import { connectNow, isDemoBuild, startDemo, startReal } from './lib/session';
+import { PairSheet } from './pages/Pair';
 import { StandBy } from './standby/StandBy';
 import { PixelScene } from './theme/PixelScene';
 import { PixelHome } from './theme/PixelHome';
@@ -43,6 +44,7 @@ export function App() {
 
   useEffect(() => {
     if (isDemoBuild() || s.demo) startDemo();
+    else startReal();
   }, [s.demo]);
 
   const dir = useMemo(() => Math.sign(TABS.findIndex((t) => t.id === tab) - TABS.findIndex((t) => t.id === prev)), [tab, prev]);
@@ -59,7 +61,7 @@ export function App() {
         ? <PixelScene fps={10} paused={standby} />
         : <Wallpaper choice={s.wallpaper} fps={fps} dim={s.homeDim} paused={standby} onSlow={() => setSlow(true)} />}
       <div className="shell">
-        <TopBar onConnect={() => go('settings')} />
+        <TopBar onConnect={() => connectNow()} />
         <main className="stage">
           <div key={tab} className="stage-page" data-dir={dir}>
             {tab === 'home' && (rt.pixelScene ? <PixelHome /> : <Home />)}
@@ -71,6 +73,7 @@ export function App() {
         </main>
         <TabBar tab={tab} onTab={go} />
       </div>
+      <PairSheet />
       <Toasts />
       {standby && <StandBy pixel={rt.pixelScene} onWake={() => setStandby(false)} />}
     </div>

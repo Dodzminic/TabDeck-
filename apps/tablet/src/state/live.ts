@@ -41,7 +41,7 @@ export const useLive = create<Live>()((set, get) => ({
   ...initial,
   apply(m) {
     switch (m.t) {
-      case 'hello': set({ pcName: m.pcName }); break;
+      case 'hello': case 'paired': set({ pcName: m.pcName, lastError: null }); break;
       case 'stats': {
         const s = m.stats;
         const sample: Sample = { t: Date.now(), cpu: s.cpu, gpu: s.gpu, ram: s.ram, down: s.netDown, up: s.netUp, cpuTemp: s.cpuTemp, gpuTemp: s.gpuTemp };
