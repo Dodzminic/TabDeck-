@@ -1,3 +1,52 @@
+<h1 align="center">TabDeck</h1>
+
+<p align="center"><b>A desk panel for my Mac, on my Honor Pad 10 Pro tablet.</b><br>
+PC stats, AI coding sessions, music and touch controls over USB or Wi-Fi, with a Liquid Glass look made for tablets.</p>
+
+> TabDeck is based on [PhoneBox](https://github.com/ersinkoc/phonebox) by Ersin Koç (MIT license). Everything
+> PhoneBox does still works; TabDeck adds its own app id, updates only from this repository, and (coming next) a
+> Liquid Glass theme, tablet-sized layouts and on-tablet widget editing. See the
+> [security review](docs/SECURITY-REVIEW.md) for what the Mac program connects to and what it can do.
+
+## Set up on a Mac
+
+1. **Install the Android tools** (needed for USB):
+
+   ```sh
+   brew install android-platform-tools
+   ```
+
+2. **Download the Mac program** from this repository's [Releases](https://github.com/Dodzminic/TabDeck-/releases/latest):
+   `PhoneBox-<version>-osx-arm64.dmg` for Apple Silicon (M1/M2/M3/M4), `osx-x64` for Intel Macs. The first time,
+   macOS blocks it: open **System Settings → Privacy & Security → Open Anyway**.
+3. It opens the settings page at <http://127.0.0.1:8765>.
+
+## Connect the Honor tablet (USB)
+
+1. **Settings → About tablet** → tap **Build number** 7 times to unlock Developer options.
+2. **Settings → System → Developer options** → turn on **USB debugging** (search Settings for "USB debugging" if the menu
+   name differs).
+3. Plug the tablet into the Mac with a **data cable** and tap **Allow** on the "Allow USB debugging?" prompt
+   (tick "Always allow from this computer").
+4. In settings, use **Install the phone app** if TabDeck isn't on the tablet yet. After that, plugging in opens the panel.
+
+**Wi-Fi** is off by default. Only turn it on (General → Wi-Fi & Tailscale) on your home network, and scan the pairing
+QR code **inside the TabDeck app**, not with the camera app.
+
+## For the maintainer: signing keys
+
+Releases are built by GitHub Actions (Actions → **release** → Run workflow). They need these repository secrets:
+`PHONEBOX_KEYSTORE_BASE64`, `PHONEBOX_STORE_PASSWORD`, `PHONEBOX_KEY_ALIAS`, `PHONEBOX_KEY_PASSWORD` (Android) and
+`MACOS_SIGNING_P12_BASE64`, `MACOS_SIGNING_P12_PASSWORD` (macOS).
+
+> **Back up `tabdeck.keystore` and its passwords somewhere safe.** If it's lost, new versions can't install over
+> the app on the tablet: you'd have to uninstall it and lose its settings.
+
+---
+
+<details>
+<summary><b>The original PhoneBox README</b></summary>
+
 <p align="center"><img src="agent/PhoneBox.Agent/phonebox.ico" width="72" alt="PhoneBox icon"></p>
 
 <h1 align="center">PhoneBox</h1>
@@ -289,3 +338,5 @@ People who tested PhoneBox on their own hardware:
 ## License
 
 [MIT](LICENSE)
+
+</details>
