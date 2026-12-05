@@ -1287,7 +1287,9 @@ public class DisplayThemeConfigTests
     [InlineData("""{"display":{"theme":"graphite"}}""", "graphite")]
     [InlineData("""{"display":{"theme":"instrument"}}""", "instrument")]
     [InlineData("""{"display":{"theme":"terminal"}}""", "terminal")]
-    [InlineData("""{"display":{"theme":"unknown"}}""", "default")]
+    [InlineData("""{"display":{"theme":"fluid"}}""", "fluid")]
+    [InlineData("""{"display":{"theme":"default"}}""", "default")]
+    [InlineData("""{"display":{"theme":"unknown"}}""", "fluid")]
     public void NormalizesThemeOnSave(string input, string expected) =>
         Assert.Equal(expected, SavedDisplay(input).Theme);
 

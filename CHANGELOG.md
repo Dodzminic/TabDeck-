@@ -63,6 +63,13 @@
 - The macro help in Settings › Shortcuts mentions the `page:` step in every language, not only in English,
   Portuguese (Brazil), Greek and Vietnamese (#1248).
 
+## 0.10.13 — 2026-12-06
+
+- **Fluid** (TabDeck): an Apple-style glass look, now the default theme. The panel gets a lock-screen-style wallpaper,
+  frosted glass cards, Apple's system colours, a floating glass page bar and spring animations; the settings page gets
+  San Francisco type, frosted bars, grouped cards, capsule buttons and iOS switches. Pick it under Settings › Display ›
+  Theme on an existing install.
+
 ## 0.10.12 — 2026-12-04
 
 - Macros: a `page:` step switches the phone to a page: its id, its number (1 = first), `next` or `prev`. An id or a

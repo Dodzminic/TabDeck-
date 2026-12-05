@@ -546,6 +546,113 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
   .grid2 { grid-template-columns: 1fr; }
   .deck { --cols: 3 !important; }
 }
+
+/* ---------------------------------------------------------------- TabDeck: Fluid
+   An Apple-style layer over everything above, in the spirit of the panel's Fluid theme: San Francisco type on a
+   Mac, Apple's system colours, frosted bars and sidebar, grouped cards with large continuous corners, capsule
+   buttons, iOS switches, and motion that springs. Kept in one block at the end so the styles above stay as
+   PhoneBox has them. */
+:root {
+  --bg: #f2f2f7; --panel: #ffffff; --panel-2: rgba(118, 118, 128, .12); --line: rgba(60, 60, 67, .14);
+  --text: #1c1c1e; --muted: rgba(60, 60, 67, .62);
+  --accent: #007aff; --accent-ink: #ffffff; --danger: #ff3b30; --ok: #34c759; --warn: #ff9500;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 6px 24px rgba(0, 0, 0, .06);
+  --fl-material: rgba(246, 246, 250, .72);
+  --fl-glow-1: rgba(0, 122, 255, .10); --fl-glow-2: rgba(175, 82, 222, .08);
+  --fl-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111114; --panel: rgba(44, 44, 48, .78); --panel-2: rgba(118, 118, 128, .24); --line: rgba(255, 255, 255, .1);
+    --text: #f5f5f7; --muted: rgba(235, 235, 245, .6);
+    --accent: #0a84ff; --accent-ink: #ffffff; --danger: #ff453a; --ok: #30d158; --warn: #ff9f0a;
+    --shadow: 0 1px 0 rgba(255, 255, 255, .05) inset, 0 8px 28px rgba(0, 0, 0, .35);
+    --fl-material: rgba(30, 30, 34, .7);
+    --fl-glow-1: rgba(10, 132, 255, .16); --fl-glow-2: rgba(191, 90, 242, .12);
+  }
+}
+body {
+  font: 14px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, sans-serif;
+  letter-spacing: -0.006em;
+  background:
+    radial-gradient(70% 50% at 0% 0%, var(--fl-glow-1), transparent 70%),
+    radial-gradient(60% 50% at 100% 0%, var(--fl-glow-2), transparent 70%),
+    var(--bg);
+  background-attachment: fixed;
+}
+h2 { font-size: 26px; font-weight: 700; letter-spacing: -0.022em; margin-bottom: 6px; }
+.card h3 { font-size: 15px; font-weight: 650; letter-spacing: -0.01em; }
+
+/* bars and sidebar: frosted material */
+header {
+  background: var(--fl-material);
+  -webkit-backdrop-filter: saturate(180%) blur(24px); backdrop-filter: saturate(180%) blur(24px);
+  border-bottom: 1px solid var(--line);
+}
+header h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+.pill { border-radius: 999px; background: var(--panel-2); border-color: transparent; font-weight: 500; }
+nav a { border-radius: 10px; border: 0; padding: 8px 12px; font-weight: 500; color: var(--text); }
+nav a::before { color: var(--accent); }
+nav a:hover { background: var(--panel-2); }
+nav a.on, nav a.on:hover { background: var(--accent); color: #fff; font-weight: 600; box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 35%, transparent); }
+nav a.on::before { color: #fff; }
+nav a.on :is(small, span, em) { color: rgba(255, 255, 255, .8); }
+
+/* grouped cards */
+.card {
+  border-radius: 18px; border: 1px solid var(--line); box-shadow: var(--shadow); padding: 18px 20px;
+  -webkit-backdrop-filter: saturate(160%) blur(20px); backdrop-filter: saturate(160%) blur(20px);
+}
+.opt-section { text-transform: none; letter-spacing: -0.005em; font-size: 13px; font-weight: 650; color: var(--muted); }
+
+/* controls */
+.btn { border-radius: 999px; padding: 7px 16px; border: 0; background: var(--panel-2); font-weight: 550;
+  transition: transform .35s var(--fl-spring), background-color .15s ease, box-shadow .15s ease, opacity .15s ease; }
+.btn:hover:not(:disabled) { background: color-mix(in srgb, var(--panel-2) 100%, var(--text) 6%); }
+.btn.primary { background: var(--accent); color: #fff; box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 35%, transparent); }
+.btn.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 90%, #fff); }
+.btn.danger { color: var(--danger); }
+.btn:active:not(:disabled), .icon-btn:active:not(:disabled) { transform: scale(.95); transition-duration: .08s; }
+.is-dirty #save::before { border-radius: 999px; }
+.icon-btn { border-radius: 999px; border: 0; background: var(--panel-2); }
+input[type=text], input[type=number], input[type=time], input[type=url], input[type=password], select, textarea {
+  background: var(--panel-2); border: 1px solid transparent; border-radius: 10px; padding: 8px 12px;
+}
+input[type=search] { background-color: var(--panel-2); border-color: transparent; border-radius: 10px; }
+.ptab.on .pt-num { background: none; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent); }
+.seg { border: 0; border-radius: 10px; background: var(--panel-2); padding: 2px; gap: 2px; }
+.seg button { border-radius: 8px; background: transparent; }
+.seg button.on { background: var(--panel); color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, .14), 0 1px 1px rgba(0, 0, 0, .06); }
+@media (prefers-color-scheme: dark) { .seg button.on { background: rgba(99, 99, 102, .9); } }
+
+/* iOS switch: green when on, a white knob that springs across */
+.switch { width: 46px; height: 28px; flex: 0 0 46px; }
+.switch span { background: rgba(120, 120, 128, .32); }
+.switch span::after { left: 2px; top: 2px; width: 24px; height: 24px; box-shadow: 0 3px 8px rgba(0, 0, 0, .15), 0 1px 1px rgba(0, 0, 0, .16);
+  transition: transform .4s var(--fl-spring), width .2s ease; }
+.switch span:active::after { width: 28px; }
+.switch input:checked + span { background: var(--ok); }
+.switch input:checked + span::after { left: 2px; transform: translateX(18px); }
+.switch input:checked + span:active::after { transform: translateX(14px); }
+.check input { accent-color: var(--accent); }
+
+/* page editor */
+.ptab { border-radius: 10px; border: 0; }
+.ptab.on { background: var(--accent); color: #fff; box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 30%, transparent); }
+.ptab.on .pt-num, .ptab.on .pt-n { color: rgba(255, 255, 255, .85); background: rgba(255, 255, 255, .18); }
+.phone { border-radius: 34px; border: 1px solid rgba(255, 255, 255, .1); box-shadow: 0 0 0 6px rgba(0, 0, 0, .85), 0 24px 60px rgba(0, 0, 0, .3); }
+.wb { border-radius: 14px; }
+
+/* overlays */
+.modal { background: rgba(0, 0, 0, .3); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.modal-box { border-radius: 24px; background: var(--fl-material); -webkit-backdrop-filter: saturate(180%) blur(40px); backdrop-filter: saturate(180%) blur(40px);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .35), 0 0 0 1px var(--line); border: 0; }
+.toast { border-radius: 999px; padding: 10px 20px; background: var(--fl-material); color: var(--text); border: 1px solid var(--line);
+  -webkit-backdrop-filter: saturate(180%) blur(30px); backdrop-filter: saturate(180%) blur(30px); box-shadow: 0 12px 40px rgba(0, 0, 0, .2);
+  transition: opacity .25s ease, transform .5s var(--fl-spring); }
+.toast.err { background: var(--danger); color: #fff; border-color: transparent; }
 </style>
 </head>
 <body>
@@ -909,7 +1016,7 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
           <div class="field" style="margin:0"><label data-i18n="lang.label">Language</label>
             <select data-bind="display.language" id="displayLangSel"></select></div>
           <div class="field" style="margin:0"><label data-i18n="s.display.theme">Theme</label>
-            <select data-bind="display.theme"><option value="default" data-i18n="s.display.theme.default">Default</option><option value="amoled" data-i18n="s.display.theme.amoled">AMOLED black</option><option value="midnight" data-i18n="s.display.theme.midnight">Midnight blue</option><option value="warm" data-i18n="s.display.theme.warm">Warm</option><option value="graphite" data-i18n="s.display.theme.graphite">Graphite</option><option value="white" data-i18n="s.display.theme.white">White</option><option value="instrument" data-i18n="s.display.theme.instrument">Instrument</option><option value="terminal" data-i18n="s.display.theme.terminal">Terminal</option></select></div>
+            <select data-bind="display.theme"><option value="fluid" data-i18n="s.display.theme.fluid">Fluid (Apple-style glass)</option><option value="default" data-i18n="s.display.theme.default">Default</option><option value="amoled" data-i18n="s.display.theme.amoled">AMOLED black</option><option value="midnight" data-i18n="s.display.theme.midnight">Midnight blue</option><option value="warm" data-i18n="s.display.theme.warm">Warm</option><option value="graphite" data-i18n="s.display.theme.graphite">Graphite</option><option value="white" data-i18n="s.display.theme.white">White</option><option value="instrument" data-i18n="s.display.theme.instrument">Instrument</option><option value="terminal" data-i18n="s.display.theme.terminal">Terminal</option></select></div>
           <div class="field" style="margin:0"><label data-i18n="s.display.accent">Accent colour</label><input type="color" data-bind="display.accent" style="width:56px;height:36px;padding:2px"></div>
           <label class="check" style="margin-bottom:8px"><input type="checkbox" data-bind="display.artTint"> <span data-i18n="s.display.artTint">Tint the background with the album art</span></label>
         </div>
