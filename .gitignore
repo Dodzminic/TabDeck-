@@ -3,3 +3,11 @@ node_modules/
 target/
 dist/
 .next/
+*.tsbuildinfo
+test-results/
+playwright-report/
+.vercel/
+apps/tablet/android/app/build/
+apps/tablet/android/.gradle/
+*.keystore
+*.jks

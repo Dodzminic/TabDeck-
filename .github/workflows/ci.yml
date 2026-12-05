@@ -1,0 +1,27 @@
+name: CI
+on:
+  push:
+    branches: [main, v2]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  web-and-tablet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm -r --if-present lint
+      - run: pnpm -r --if-present test
+      - run: pnpm -r --if-present build
+  core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: apps/desktop/core }
+      - run: cargo test --manifest-path apps/desktop/core/Cargo.toml
