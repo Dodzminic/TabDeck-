@@ -12,6 +12,8 @@ import { Settings } from './pages/Settings';
 import { useSettings } from './state/settings';
 import { useTilt } from './lib/useTilt';
 import { isDemoBuild, startDemo } from './lib/session';
+import { StandBy } from './standby/StandBy';
+import { useIdle } from './standby/useIdle';
 
 export function App() {
   const s = useSettings();
@@ -37,10 +39,14 @@ export function App() {
   const dir = useMemo(() => Math.sign(TABS.findIndex((t) => t.id === tab) - TABS.findIndex((t) => t.id === prev)), [tab, prev]);
   const go = (t: Tab) => { setPrev(tab); setTab(t); };
   const fps = s.theme === 'pixel-arcade' ? 10 : s.wallpaperFps;
+  const idle = useIdle(s.idleMs, s.standbyEnabled);
+  // StandBy stays up until its own tap handler wakes it, so the waking tap never reaches the page underneath.
+  const [standby, setStandby] = useState(false);
+  useEffect(() => { if (idle) setStandby(true); }, [idle]);
 
   return (
     <div className="app">
-      <Wallpaper choice={s.wallpaper} fps={fps} dim={s.homeDim} onSlow={() => setSlow(true)} />
+      <Wallpaper choice={s.wallpaper} fps={fps} dim={s.homeDim} paused={standby} onSlow={() => setSlow(true)} />
       <div className="shell">
         <TopBar onConnect={() => go('settings')} />
         <main className="stage">
@@ -55,6 +61,7 @@ export function App() {
         <TabBar tab={tab} onTab={go} />
       </div>
       <Toasts />
+      {standby && <StandBy onWake={() => setStandby(false)} />}
     </div>
   );
 }

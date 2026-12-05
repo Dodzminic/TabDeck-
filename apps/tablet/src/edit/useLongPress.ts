@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 
 type Pt = { clientX: number; clientY: number };
 
@@ -23,7 +23,10 @@ export function createLongPress({ ms = 500, slop = 10, onLong }: { ms?: number; 
 }
 
 export function useLongPress(onLong: () => void, ms = 500) {
-  const lp = useMemo(() => createLongPress({ ms, onLong }), [ms, onLong]);
+  // Keep the latest callback in a ref so re-renders (e.g. a ticking clock) never cancel a press in progress.
+  const cb = useRef(onLong);
+  cb.current = onLong;
+  const lp = useMemo(() => createLongPress({ ms, onLong: () => cb.current() }), [ms]);
   useEffect(() => () => lp.cancel(), [lp]);
   return {
     onPointerDown: (e: React.PointerEvent) => { if (e.button === 0) lp.down(e); },
