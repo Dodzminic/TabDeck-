@@ -60,6 +60,33 @@ pub fn default_dir() -> PathBuf {
     home.join(".claude").join("projects")
 }
 
+/// Every project folder that has Claude Code sessions, from the `cwd` recorded in each project's newest log.
+pub fn project_dirs(dir: &Path) -> Vec<PathBuf> {
+    let mut out: Vec<PathBuf> = vec![];
+    let Ok(rd) = std::fs::read_dir(dir) else {
+        return out;
+    };
+    for e in rd.flatten() {
+        let newest = std::fs::read_dir(e.path())
+            .into_iter()
+            .flatten()
+            .flatten()
+            .filter(|f| f.path().extension().is_some_and(|x| x == "jsonl"))
+            .max_by_key(|f| f.metadata().and_then(|m| m.modified()).ok());
+        let Some(f) = newest else { continue };
+        let cwd = read_tail(&f.path(), 64 * 1024)
+            .unwrap_or_default()
+            .lines()
+            .rev()
+            .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+            .find_map(|v| v["cwd"].as_str().map(PathBuf::from));
+        if let Some(c) = cwd.filter(|c| c.is_dir() && !out.contains(c)) {
+            out.push(c);
+        }
+    }
+    out
+}
+
 fn text_of(content: &Value) -> Option<String> {
     match content {
         Value::String(s) => Some(s.clone()),

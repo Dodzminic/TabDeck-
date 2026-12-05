@@ -6,6 +6,10 @@
 pub mod actions;
 pub mod collect;
 pub mod config;
+pub mod discovery;
+pub mod host;
 pub mod pairing;
 pub mod protocol;
+pub mod runner;
 pub mod server;
+pub mod usb;

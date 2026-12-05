@@ -14,7 +14,7 @@ export function launch(g: Game) {
 export function GameCover({ g, onClick, disabled }: { g: Game; onClick?: () => void; disabled?: boolean }) {
   return (
     <button type="button" className="game-cover td-press" disabled={disabled} aria-label={`Play ${g.name}`} onClick={(e) => { e.stopPropagation(); (onClick ?? (() => launch(g)))(); }}>
-      <span className="cover-art" style={{ background: g.coverUrl ? `center/cover url(${g.coverUrl})` : artGradient(g.name) }}>
+      <span className="cover-art" style={{ background: g.coverUrl ? `center/cover no-repeat url("${encodeURI(g.coverUrl)}"), ${artGradient(g.name)}` : artGradient(g.name) }}>
         {!g.coverUrl && <span className="cover-title">{g.name}</span>}
       </span>
       <span className="cover-play"><Icon name="play" size={18} /></span>

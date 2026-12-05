@@ -1,11 +1,10 @@
 import { useShallow } from 'zustand/react/shallow';
 import { useNow } from '../lib/useNow';
-import { clockParts, pct } from '../lib/format';
+import { blockProgress, clockParts, pct } from '../lib/format';
 import { useBattery } from '../lib/battery';
 import { useLive } from '../state/live';
 import { useSettings } from '../state/settings';
 import { useWeather } from '../widgets/Weather';
-import { BLOCK_SCALE } from '../widgets/Claude';
 import { DeckKeyButton } from '../deck/DeckKeyButton';
 
 const SEGS = 20;
@@ -31,7 +30,7 @@ export function PixelHome() {
   const wx = useWeather();
   const p = clockParts(now, use24h);
   const day = now.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short' }).toUpperCase().replace(',', '');
-  const limit = claude ? Math.min(100, Math.round((claude.blockTokens / BLOCK_SCALE) * 100)) : 0;
+  const limit = claude ? blockProgress(claude.blockResetsAt, now) : 0;
   return (
     <div className="pixel-home page-pad">
       <div className="px-top">

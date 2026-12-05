@@ -46,3 +46,19 @@ export function artGradient(seed: string): string {
   const b = (a + 40 + ((h >>> 9) % 80)) % 360;
   return `radial-gradient(120% 90% at 20% 10%, hsl(${a} 90% 62%), transparent 60%), radial-gradient(100% 100% at 90% 100%, hsl(${b} 85% 50%), transparent 60%), linear-gradient(160deg, hsl(${a} 60% 22%), hsl(${b} 70% 12%))`;
 }
+
+/** "claude-opus-5-5" → "Opus 5.5". Unknown ids are shown as they are. */
+export function modelName(id: string | null): string | null {
+  if (!id) return id;
+  const m = /^claude-(opus|sonnet|haiku|fable)-(\d+)(?:-(\d{1,2}))?(?:-\d{6,})?$/.exec(id);
+  if (!m) return id;
+  return `${m[1][0].toUpperCase()}${m[1].slice(1)} ${m[2]}${m[3] ? `.${m[3]}` : ''}`;
+}
+
+const BLOCK_MS = 5 * 3600_000;
+/** How much of the current 5-hour usage window has passed, 0–100. */
+export function blockProgress(resetsAt: string | null, now: Date): number {
+  if (!resetsAt) return 0;
+  const left = new Date(resetsAt).getTime() - now.getTime();
+  return Math.round(Math.min(1, Math.max(0, 1 - left / BLOCK_MS)) * 100);
+}
