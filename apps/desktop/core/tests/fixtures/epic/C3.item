@@ -1,0 +1,8 @@
+{
+	"bIsIncompleteInstall": false,
+	"DisplayName": "Some Engine Plugin",
+	"AppName": "Plugin",
+	"CatalogNamespace": "n",
+	"CatalogItemId": "i",
+	"AppCategories": ["plugins", "engine"]
+}

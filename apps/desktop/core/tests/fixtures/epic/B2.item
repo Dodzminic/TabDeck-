@@ -1,0 +1,8 @@
+{
+	"bIsIncompleteInstall": true,
+	"DisplayName": "Still Installing",
+	"AppName": "Partial",
+	"CatalogNamespace": "n",
+	"CatalogItemId": "i",
+	"AppCategories": ["games"]
+}

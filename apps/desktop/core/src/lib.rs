@@ -4,6 +4,7 @@
 //! holds a random token; the laptop stores only the token's SHA-256. The tablet can only ask to run a key *by id*;
 //! what a key does (app paths, hotkeys, scripts) is set on the laptop and never accepted from the tablet.
 pub mod actions;
+pub mod collect;
 pub mod config;
 pub mod pairing;
 pub mod protocol;

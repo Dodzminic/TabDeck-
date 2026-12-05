@@ -1,0 +1,10 @@
+{
+	"FormatVersion": 0,
+	"bIsIncompleteInstall": false,
+	"DisplayName": "Sky Garden",
+	"InstallLocation": "C:\\Games\\SkyGarden",
+	"AppName": "SkyGardenApp",
+	"CatalogNamespace": "abc123",
+	"CatalogItemId": "def456",
+	"AppCategories": ["public", "games", "applications"]
+}

@@ -1,0 +1,21 @@
+"libraryfolders"
+{
+	"0"
+	{
+		"path"		"STEAM_ROOT"
+		"label"		""
+		"apps"
+		{
+			"570"		"123"
+			"228980"		"456"
+		}
+	}
+	"1"
+	{
+		"path"		"STEAM2"
+		"apps"
+		{
+			"1091500"		"789"
+		}
+	}
+}
