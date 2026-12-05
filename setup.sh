@@ -19,7 +19,7 @@
 set -euo pipefail
 
 repo="ersinkoc/phonebox"
-package="net.oxog.phonebox.deskpanel"
+package="io.github.dodzminic.tabdeck"
 settings_url="http://127.0.0.1:8765"
 
 yes=0; phone=1; serial=""; autostart=1; start=1; extras=1; version=""; dry=0
@@ -474,7 +474,7 @@ install_phone_app() { # install_phone_app apk serial -> 0 when installed
     *) caution "The app could not be installed: $(printf '%s' "$out" | tr '\n' ' ')"; return 1 ;;
   esac
   ok 'PhoneBox app installed on the phone'
-  "$adb" -s "$device" shell am start -n "$package/.MainActivity" >/dev/null 2>&1 || true
+  "$adb" -s "$device" shell am start -n "$package/net.oxog.phonebox.deskpanel.MainActivity" >/dev/null 2>&1 || true
   return 0
 }
 
