@@ -1,0 +1,24 @@
+{
+  "name": "@tabdeck/wallpapers",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "lint": "tsc -p tsconfig.json",
+    "visual": "node scripts/visual.mjs",
+    "stills": "node scripts/stills.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "^27.0.0",
+    "playwright": "1.63.0",
+    "typescript": "5.9.3",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}
