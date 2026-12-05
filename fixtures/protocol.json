@@ -1,0 +1,156 @@
+{
+ "server": [
+  {
+   "v": 1,
+   "t": "hello",
+   "pcName": "DODZ-LAPTOP"
+  },
+  {
+   "v": 1,
+   "t": "stats",
+   "stats": {
+    "cpu": 34.5,
+    "gpu": null,
+    "ram": 61,
+    "cpuTemp": null,
+    "gpuTemp": 58,
+    "netDown": 1200000,
+    "netUp": 30000,
+    "disk": 72,
+    "fanRpm": null,
+    "cpuName": "Intel Core i7",
+    "gpuName": null
+   }
+  },
+  {
+   "v": 1,
+   "t": "claude",
+   "claude": {
+    "working": true,
+    "project": "tabdeck",
+    "title": "Build the StandBy clock",
+    "model": "claude-opus",
+    "tokensToday": 120000,
+    "blockTokens": 45000,
+    "blockResetsAt": "2026-12-05T23:00:00Z"
+   }
+  },
+  {
+   "v": 1,
+   "t": "claude",
+   "claude": null
+  },
+  {
+   "v": 1,
+   "t": "media",
+   "media": {
+    "title": "Song",
+    "artist": "Artist",
+    "artworkDataUrl": null,
+    "playing": true,
+    "position": 12,
+    "duration": 200
+   }
+  },
+  {
+   "v": 1,
+   "t": "media",
+   "media": null
+  },
+  {
+   "v": 1,
+   "t": "games",
+   "games": [
+    {
+     "id": "steam:570",
+     "name": "Dota 2",
+     "store": "steam",
+     "coverUrl": null,
+     "lastPlayed": null
+    }
+   ]
+  },
+  {
+   "v": 1,
+   "t": "deck",
+   "pages": [
+    [
+     {
+      "id": "k1",
+      "label": "Mute",
+      "icon": "mic",
+      "color": "#8E7CFF",
+      "kind": "mic"
+     }
+    ]
+   ]
+  },
+  {
+   "v": 1,
+   "t": "paired",
+   "token": "tok_abc",
+   "pcName": "DODZ-LAPTOP"
+  },
+  {
+   "v": 1,
+   "t": "pong"
+  },
+  {
+   "v": 1,
+   "t": "error",
+   "code": "unauthorized"
+  }
+ ],
+ "client": [
+  {
+   "v": 1,
+   "token": "abc",
+   "t": "action.run",
+   "keyId": "k1"
+  },
+  {
+   "v": 1,
+   "token": "abc",
+   "t": "games.launch",
+   "id": "steam:570"
+  },
+  {
+   "v": 1,
+   "token": "abc",
+   "t": "media.control",
+   "cmd": "next"
+  },
+  {
+   "v": 1,
+   "token": "abc",
+   "t": "deck.save",
+   "pages": [
+    [
+     {
+      "id": "k1",
+      "label": "Mute",
+      "icon": "mic",
+      "color": "#8E7CFF",
+      "kind": "mic"
+     }
+    ]
+   ]
+  },
+  {
+   "v": 1,
+   "token": "abc",
+   "t": "games.list"
+  },
+  {
+   "v": 1,
+   "token": "",
+   "t": "pair",
+   "code": "123456"
+  },
+  {
+   "v": 1,
+   "token": "abc",
+   "t": "ping"
+  }
+ ]
+}
