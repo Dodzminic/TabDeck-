@@ -13,6 +13,11 @@ import { useSettings } from './state/settings';
 import { useTilt } from './lib/useTilt';
 import { isDemoBuild, startDemo } from './lib/session';
 import { StandBy } from './standby/StandBy';
+import { PixelScene } from './theme/PixelScene';
+import { PixelHome } from './theme/PixelHome';
+import { effectiveTheme, powerMode } from './theme/usePowerMode';
+import { themeRuntime } from './theme/themes';
+import { useBattery } from './lib/battery';
 import { useIdle } from './standby/useIdle';
 
 export function App() {
@@ -20,17 +25,21 @@ export function App() {
   const [tab, setTab] = useState<Tab>('home');
   const [prev, setPrev] = useState<Tab>('home');
   const [slow, setSlow] = useState(false);
-  useTilt(s.tilt && s.motion === 'full');
+  const battery = useBattery();
+  const power = powerMode(battery, s.powerThreshold);
+  const theme = effectiveTheme(s.theme, power, s.autoPower);
+  const rt = themeRuntime(theme);
+  useTilt(s.tilt && s.motion === 'full' && rt.blur);
 
   useEffect(() => {
     const r = document.documentElement;
-    r.dataset.theme = s.theme;
+    r.dataset.theme = theme;
     r.dataset.motion = s.motion;
-    r.dataset.blur = slow ? 'off' : 'on';
-    r.style.setProperty('--accent', s.theme === 'pixel-arcade' ? '' : s.accent);
-    r.style.setProperty('--blur', `${s.theme === 'pixel-arcade' ? 0 : s.blur}px`);
+    r.dataset.blur = slow || !rt.blur ? 'off' : 'on';
+    if (theme === 'pixel-arcade') r.style.removeProperty('--accent'); else r.style.setProperty('--accent', s.accent);
+    if (theme === 'pixel-arcade') r.style.removeProperty('--blur'); else r.style.setProperty('--blur', `${s.blur}px`);
     for (const [k, v] of Object.entries(springVars())) r.style.setProperty(k, v);
-  }, [s.theme, s.motion, s.accent, s.blur, slow]);
+  }, [theme, rt.blur, s.motion, s.accent, s.blur, slow]);
 
   useEffect(() => {
     if (isDemoBuild() || s.demo) startDemo();
@@ -38,7 +47,7 @@ export function App() {
 
   const dir = useMemo(() => Math.sign(TABS.findIndex((t) => t.id === tab) - TABS.findIndex((t) => t.id === prev)), [tab, prev]);
   const go = (t: Tab) => { setPrev(tab); setTab(t); };
-  const fps = s.theme === 'pixel-arcade' ? 10 : s.wallpaperFps;
+  const fps = Math.min(rt.maxFps, s.wallpaperFps);
   const idle = useIdle(s.idleMs, s.standbyEnabled);
   // StandBy stays up until its own tap handler wakes it, so the waking tap never reaches the page underneath.
   const [standby, setStandby] = useState(false);
@@ -46,12 +55,14 @@ export function App() {
 
   return (
     <div className="app">
-      <Wallpaper choice={s.wallpaper} fps={fps} dim={s.homeDim} paused={standby} onSlow={() => setSlow(true)} />
+      {rt.pixelScene
+        ? <PixelScene fps={10} paused={standby} />
+        : <Wallpaper choice={s.wallpaper} fps={fps} dim={s.homeDim} paused={standby} onSlow={() => setSlow(true)} />}
       <div className="shell">
         <TopBar onConnect={() => go('settings')} />
         <main className="stage">
           <div key={tab} className="stage-page" data-dir={dir}>
-            {tab === 'home' && <Home />}
+            {tab === 'home' && (rt.pixelScene ? <PixelHome /> : <Home />)}
             {tab === 'deck' && <Deck />}
             {tab === 'games' && <Games />}
             {tab === 'stats' && <Stats />}
@@ -61,7 +72,7 @@ export function App() {
         <TabBar tab={tab} onTab={go} />
       </div>
       <Toasts />
-      {standby && <StandBy onWake={() => setStandby(false)} />}
+      {standby && <StandBy pixel={rt.pixelScene} onWake={() => setStandby(false)} />}
     </div>
   );
 }
