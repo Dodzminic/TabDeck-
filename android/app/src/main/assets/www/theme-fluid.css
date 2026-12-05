@@ -1,0 +1,199 @@
+/* Fluid theme (Settings › Display › Theme), TabDeck's default look: an Apple-inspired "liquid glass" panel.
+   A vivid, softly lit wallpaper sits behind everything; cards are frosted glass with a bright rim and a top sheen;
+   corners are large and continuous, type is tight and bold, and every press springs back.
+   Cards fake their frost with gradients instead of a live backdrop blur: the wallpaper behind them is a smooth mesh
+   that a blur would not change, and a live blur on every card costs frames on a page swipe. The real blur is kept
+   for what floats over content: the page bar, the page title, toasts, sheets, the overview and prompts.
+   The colours sit on <html> because widgets read them with getComputedStyle(document.documentElement).
+   This file targets Chromium 83 like the rest of the panel: no :is(), and color-mix() or inset only after a
+   fallback. */
+
+html[data-theme="fluid"] {
+  --bg: #070912;
+  --card: rgba(255, 255, 255, 0.085);
+  --card-hi: rgba(255, 255, 255, 0.14);
+  --line: rgba(255, 255, 255, 0.14);
+  --text: #ffffff;
+  --muted: rgba(235, 235, 245, 0.62);
+  --dim: rgba(235, 235, 245, 0.34);
+  /* Apple's dark-mode system colours */
+  --cpu: #64d2ff;
+  --gpu: #30d158;
+  --ram: #bf5af2;
+  --swap: #ff375f;
+  --net: #ff9f0a;
+  --up: #0a84ff;
+  --ok: #30d158;
+  --err: #ff453a;
+  --warn: #ffd60a;
+  --info: #0a84ff;
+  --ping: #5ac8fa;
+  --gputemp: #ff9f0a;
+  --hotspot: #ff453a;
+  --gpupower: #ffd60a;
+  --gpuclock: #bf5af2;
+  --cputemp: #ff6482;
+  --cpupower: #a3e635;
+  --fl-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Inter, "Google Sans Text", "Google Sans", Roboto, "Segoe UI", system-ui, sans-serif;
+  /* a spring: a quick push past the target, then rest */
+  --fl-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --fl-ease: cubic-bezier(.2, .8, .2, 1);
+  --fl-glass: linear-gradient(155deg, rgba(255, 255, 255, .17) 0%, rgba(255, 255, 255, .07) 42%, rgba(255, 255, 255, .045) 100%);
+  --fl-rim: rgba(255, 255, 255, .2);
+  --fl-shadow: 0 12px 34px rgba(0, 0, 0, .32), 0 2px 6px rgba(0, 0, 0, .18), inset 0 1px 0 rgba(255, 255, 255, .32), inset 0 -1px 0 rgba(255, 255, 255, .05);
+  --fl-float: rgba(28, 30, 42, .58);
+  --fl-blur: saturate(180%) blur(28px);
+}
+
+body[data-theme="fluid"] {
+  font-family: var(--fl-font);
+  letter-spacing: -0.012em;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* the wallpaper: a static mesh of deep, saturated colour, like a lock screen, with the album-art glow above it */
+body[data-theme="fluid"]::before {
+  background:
+    radial-gradient(60% 80% at 78% 30%, rgba(var(--ambient), .22), transparent 70%),
+    radial-gradient(55% 65% at 8% 12%, rgba(10, 132, 255, .42), transparent 70%),
+    radial-gradient(50% 60% at 92% 8%, rgba(191, 90, 242, .36), transparent 70%),
+    radial-gradient(55% 70% at 85% 100%, rgba(255, 55, 95, .26), transparent 72%),
+    radial-gradient(60% 70% at 18% 100%, rgba(48, 209, 88, .2), transparent 72%),
+    linear-gradient(180deg, #0b1024 0%, #070912 100%);
+}
+/* a page's own glass mesh would sit on top of the wallpaper with different colours: this theme has its own */
+body[data-theme="fluid"]:not(.has-wallpaper) .page.has-glass::before { display: none; }
+
+/* cards: frosted glass with a rim of light and a sheen across the top */
+body[data-theme="fluid"] .card {
+  background: var(--fl-glass);
+  border: 1px solid var(--fl-rim);
+  border-radius: 22px;
+  border-radius: clamp(16px, 9cqmin, 28px);
+  box-shadow: var(--fl-shadow);
+}
+body[data-theme="fluid"] .w.card { isolation: isolate; }
+body[data-theme="fluid"] .w.card::after {
+  content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: -1; pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(120% 60% at 20% 0%, rgba(255, 255, 255, .12), rgba(255, 255, 255, 0) 60%);
+}
+/* widgets that are see-through by design keep it */
+body[data-theme="fluid"] .w.card.w-shortcuts,
+body[data-theme="fluid"] .w.card.w-processes,
+body[data-theme="fluid"] .w.card.w-quotas,
+body[data-theme="fluid"] .w.card.w-image,
+body[data-theme="fluid"] .w.card.bare-html { background: transparent; border-color: transparent; box-shadow: none; }
+body[data-theme="fluid"] .w.card.w-shortcuts::after,
+body[data-theme="fluid"] .w.card.w-processes::after,
+body[data-theme="fluid"] .w.card.w-quotas::after,
+body[data-theme="fluid"] .w.card.w-image::after,
+body[data-theme="fluid"] .w.card.bare-html::after { display: none; }
+
+/* small caps labels read like an iOS widget's header: sentence case, bold, a touch of colour */
+body[data-theme="fluid"] .w-title { letter-spacing: .02em; font-size: 12px; font-weight: 700; }
+
+/* shortcut keys: glass tiles tinted by their colour, with a springy press */
+body[data-theme="fluid"] .key {
+  border-radius: 22px;
+  border-radius: clamp(14px, 12cqmin, 26px);
+  background: linear-gradient(155deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .05));
+  background: linear-gradient(155deg, color-mix(in srgb, var(--k) 34%, rgba(255, 255, 255, .14)), rgba(255, 255, 255, .05) 70%);
+  border: 1px solid var(--fl-rim);
+  box-shadow: var(--fl-shadow);
+  transition: transform .45s var(--fl-spring), filter .2s var(--fl-ease), opacity .2s var(--fl-ease);
+}
+body[data-theme="fluid"] .key:active { transform: scale(.93); filter: brightness(1.18); transition-duration: .12s; }
+body[data-theme="fluid"] .key .k-label { color: #fff; font-weight: 600; letter-spacing: -0.01em; }
+
+/* rows and cards inside widgets */
+body[data-theme="fluid"] .proc,
+body[data-theme="fluid"] .q-card {
+  border: 1px solid var(--fl-rim);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 6px 18px rgba(0, 0, 0, .2);
+}
+body[data-theme="fluid"] .proc { border-radius: 16px; background: var(--fl-glass); }
+body[data-theme="fluid"] .q-card { border-radius: 24px; }
+
+/* everything you can press gives a little */
+body[data-theme="fluid"] button { transition: transform .4s var(--fl-spring), background-color .2s var(--fl-ease), opacity .2s var(--fl-ease); }
+body[data-theme="fluid"] button:active { transform: scale(.94); transition-duration: .1s; }
+body[data-theme="fluid"] #dots .dot:active { transform: none; }
+
+/* the page bar: a floating capsule of frosted glass, like the dock */
+body[data-theme="fluid"] #dots {
+  bottom: 8px;
+  padding: 4px 12px 4px 6px;
+  background: var(--fl-float);
+  border: 1px solid rgba(255, 255, 255, .16);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .18);
+  -webkit-backdrop-filter: var(--fl-blur);
+  backdrop-filter: var(--fl-blur);
+}
+body[data-theme="fluid"] #dots i { width: 7px; height: 7px; border-radius: 4px; background: rgba(255, 255, 255, .32); transition: width .45s var(--fl-spring), background .25s var(--fl-ease); }
+body[data-theme="fluid"] #dots i.on { width: 20px; background: #fff; }
+body[data-theme="fluid"] #dots.pagebar { border-radius: 22px; }
+body[data-theme="fluid"] #dots.pagebar .dot { border-radius: 16px; }
+body[data-theme="fluid"] #dots.pagebar .dot.on { background: rgba(255, 255, 255, .16); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2); }
+
+/* floating pills: the page title and toasts */
+body[data-theme="fluid"] #ptitle,
+body[data-theme="fluid"] .toast {
+  background: var(--fl-float);
+  border: 1px solid rgba(255, 255, 255, .16);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .18);
+  -webkit-backdrop-filter: var(--fl-blur);
+  backdrop-filter: var(--fl-blur);
+}
+body[data-theme="fluid"] #ptitle { transition: opacity .3s var(--fl-ease), transform .5s var(--fl-spring); }
+body[data-theme="fluid"] .toast { border-radius: 22px; padding: 10px 18px; transition: opacity .3s var(--fl-ease), transform .5s var(--fl-spring); }
+
+/* sheets, the page overview and prompts float above the page on heavy frosted glass */
+body[data-theme="fluid"] .p-sheet,
+body[data-theme="fluid"] .ap-card,
+body[data-theme="fluid"] .battery-reminder {
+  background: rgba(30, 32, 46, .72);
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: 30px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .2);
+  -webkit-backdrop-filter: saturate(180%) blur(40px);
+  backdrop-filter: saturate(180%) blur(40px);
+}
+body[data-theme="fluid"] .ap-card { box-shadow: 0 0 0 4px rgba(255, 159, 10, .14), 0 24px 70px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .2); border-color: rgba(255, 159, 10, .5); }
+body[data-theme="fluid"] #approval {
+  background: rgba(4, 6, 12, .45);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+body[data-theme="fluid"] .ps-btn { border-radius: 999px; padding: 8px 16px; background: rgba(255, 255, 255, .12); }
+body[data-theme="fluid"] .ps-btn.danger { background: rgba(255, 69, 58, .2); color: #ff8a80; }
+body[data-theme="fluid"] .battery-reminder button { border-radius: 14px; background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .14); }
+
+body[data-theme="fluid"] #overview {
+  background: rgba(8, 10, 20, .62);
+  -webkit-backdrop-filter: saturate(160%) blur(36px);
+  backdrop-filter: saturate(160%) blur(36px);
+}
+body[data-theme="fluid"] .ov-head { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+body[data-theme="fluid"] .ov-tile {
+  border-radius: 22px;
+  background: var(--fl-glass);
+  border: 1px solid var(--fl-rim);
+  box-shadow: var(--fl-shadow);
+  transition: transform .45s var(--fl-spring);
+}
+body[data-theme="fluid"] .ov-tile:active { transform: scale(.96); transition-duration: .1s; }
+body[data-theme="fluid"] .ov-pc { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .16); }
+body[data-theme="fluid"] .ov-pc.on { background: rgba(255, 255, 255, .22); border-color: rgba(255, 255, 255, .35); }
+
+/* sliders: a thick, rounded iOS track with a white thumb */
+body[data-theme="fluid"] input[type="range"] { accent-color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-theme="fluid"] .key,
+  body[data-theme="fluid"] button,
+  body[data-theme="fluid"] #dots i,
+  body[data-theme="fluid"] #ptitle,
+  body[data-theme="fluid"] .toast,
+  body[data-theme="fluid"] .ov-tile { transition: none; }
+}
