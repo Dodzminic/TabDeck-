@@ -43,7 +43,18 @@ export type Game = { id: string; name: string; store: GameStore; coverUrl: strin
 export const DECK_KINDS = ['app', 'url', 'hotkey', 'media', 'volume', 'mic', 'lock', 'script', 'game', 'claude'] as const;
 export type DeckKind = (typeof DECK_KINDS)[number];
 /** What the tablet knows about a key. The action itself lives only on the laptop. */
-export type DeckKey = { id: string; label: string; icon: string; color: string; kind: DeckKind };
+export type DeckKey = {
+  id: string;
+  label: string;
+  icon: string;
+  color: string;
+  kind: DeckKind;
+  /**
+   * Optional target the tablet may set for safe kinds only (url, media, volume, game, claude). The laptop validates
+   * it; app paths, hotkeys and scripts are only ever set on the laptop.
+   */
+  arg?: string;
+};
 
 export type ErrorCode = 'unauthorized' | 'unknown_key' | 'bad_request';
 

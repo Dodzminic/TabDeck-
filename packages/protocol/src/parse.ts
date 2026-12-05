@@ -44,7 +44,7 @@ function isGame(g: unknown): boolean {
 export function isDeckKey(k: unknown): k is DeckKey {
   return (
     isObj(k) && isStr(k.id) && isStr(k.label) && isStr(k.icon) && isStr(k.color) &&
-    (DECK_KINDS as readonly unknown[]).includes(k.kind)
+    (DECK_KINDS as readonly unknown[]).includes(k.kind) && (k.arg === undefined || isStr(k.arg))
   );
 }
 const isPages = (p: unknown) => Array.isArray(p) && p.every((page) => Array.isArray(page) && page.every(isDeckKey));

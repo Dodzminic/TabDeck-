@@ -52,3 +52,13 @@ describe('protocol', () => {
     expect(PORT).toBe(47800);
   });
 });
+
+describe('deck key arg', () => {
+  const key = { id: 'k', label: 'Docs', icon: 'link', color: '#fff', kind: 'url' };
+  it('deckKeyArgIsOptionalString', () => {
+    const ok = { v: 1, token: 't', t: 'deck.save', pages: [[{ ...key, arg: 'https://example.com' }]] };
+    expect(parseClientMsg(JSON.stringify(ok))).toEqual(ok);
+    const bad = { v: 1, token: 't', t: 'deck.save', pages: [[{ ...key, arg: 5 }]] };
+    expect(parseClientMsg(JSON.stringify(bad))).toBeNull();
+  });
+});

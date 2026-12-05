@@ -138,6 +138,8 @@ button { font: inherit; color: inherit; }
 .td-btn {
   all: unset;
   box-sizing: border-box;
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
