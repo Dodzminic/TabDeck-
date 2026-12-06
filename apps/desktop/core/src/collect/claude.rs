@@ -131,7 +131,8 @@ fn sessions(dir: &Path) -> Vec<(PathBuf, SystemTime, u64)> {
             for e in rd.flatten() {
                 let p = e.path();
                 if p.extension().is_some_and(|x| x == "jsonl") {
-                    if let Ok(m) = e.metadata() {
+                    // Ask the file itself: on Windows a directory listing's size can lag while Claude Code has the log open.
+                    if let Ok(m) = std::fs::metadata(&p) {
                         out.push((p, m.modified().unwrap_or(SystemTime::UNIX_EPOCH), m.len()));
                     }
                 }
