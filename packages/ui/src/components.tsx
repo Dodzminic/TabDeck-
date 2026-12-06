@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { ICONS, type IconName } from './icons';
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
@@ -88,7 +89,8 @@ export function Sheet({ open, onClose, title, actions, children, className }: { 
     if (drag > 120) onClose();
     setDrag(0);
   };
-  return (
+  // Rendered at the top of the document so a page's transform can't trap it under the tab bar.
+  return createPortal(
     <>
       <div className="td-scrim" onClick={onClose} />
       <div role="dialog" aria-modal="true" aria-label={title} className={cx('td-sheet td-glass', drag !== 0 && 'dragging', className)}
@@ -100,6 +102,7 @@ export function Sheet({ open, onClose, title, actions, children, className }: { 
         </header>
         <div className="body">{children}</div>
       </div>
-    </>
+    </>,
+    document.body,
   );
 }

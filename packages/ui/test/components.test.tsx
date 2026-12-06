@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { Button, Glass, Icon, ICONS, Slider, Toggle } from '../src/index';
+import { Button, Glass, Icon, ICONS, Sheet, Slider, Toggle } from '../src/index';
 
 describe('components', () => {
   it('glassRendersAccessibleButton', () => {
@@ -34,5 +34,13 @@ describe('components', () => {
     for (const [name, d] of Object.entries(ICONS)) expect(d.length, name).toBeGreaterThan(4);
     const { container } = render(<Icon name="cpu" />);
     expect(container.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+  });
+  it('sheetRendersAboveThePageNotInsideIt', () => {
+    // A page with a transform (its slide-in animation) traps fixed children under the tab bar,
+    // so sheets must render at the top of the document.
+    const { container } = render(<div style={{ transform: 'scale(1)' }}><Sheet open onClose={() => {}} title="Edit key"><p>Body</p></Sheet></div>);
+    const dialog = screen.getByRole('dialog', { name: 'Edit key' });
+    expect(container.contains(dialog)).toBe(false);
+    expect(dialog.parentElement).toBe(document.body);
   });
 });
