@@ -89,6 +89,9 @@ pub struct DeckKey {
     pub kind: DeckKind,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub arg: Option<String>,
+    /// Optional picture shown instead of the icon: a small PNG, JPEG or WebP as a base64 data URL.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub image: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -181,6 +184,28 @@ pub struct ClientMsg {
 /// Limits on what a tablet may send, so a bad client can't make the laptop store or loop over huge data.
 pub const MAX_PAGES: usize = 20;
 pub const MAX_KEYS_PER_PAGE: usize = 40;
+/// One key picture (the tablet sends about 5–15 KB) and all of a deck's pictures together, well under the
+/// 1 MiB message limit.
+pub const MAX_IMAGE_CHARS: usize = 32_000;
+pub const MAX_DECK_IMAGE_CHARS: usize = 600_000;
+
+/// Only raster images, base64-encoded: no SVG (it can carry script) and nothing fetched from elsewhere.
+pub fn valid_image(s: &str) -> bool {
+    let Some(data) = [
+        "data:image/png;base64,",
+        "data:image/jpeg;base64,",
+        "data:image/webp;base64,",
+    ]
+    .iter()
+    .find_map(|p| s.strip_prefix(p)) else {
+        return false;
+    };
+    s.len() <= MAX_IMAGE_CHARS
+        && !data.is_empty()
+        && data
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'+' | b'/' | b'='))
+}
 
 fn short(s: &str, max: usize) -> bool {
     s.chars().count() <= max
@@ -205,6 +230,13 @@ impl ClientBody {
                     && pages
                         .iter()
                         .all(|p| p.len() <= MAX_KEYS_PER_PAGE && p.iter().all(DeckKey::valid))
+                    && pages
+                        .iter()
+                        .flatten()
+                        .filter_map(|k| k.image.as_deref())
+                        .map(str::len)
+                        .sum::<usize>()
+                        <= MAX_DECK_IMAGE_CHARS
             }
             Self::MediaControl { .. } | Self::GamesList | Self::Ping => true,
         }
@@ -219,5 +251,6 @@ impl DeckKey {
             && short(&self.icon, 40)
             && short(&self.color, 32)
             && self.arg.as_deref().is_none_or(|a| short(a, 2048))
+            && self.image.as_deref().is_none_or(valid_image)
     }
 }

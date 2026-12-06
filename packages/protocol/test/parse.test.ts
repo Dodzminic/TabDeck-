@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import fixture from '../../../fixtures/protocol.json';
-import { parseClientMsg, parseServerMsg, PORT, PROTOCOL_VERSION } from '../src/index';
+import { isDeckKey, isKeyImage, parseClientMsg, parseServerMsg, PORT, PROTOCOL_VERSION } from '../src/index';
 
 describe('protocol', () => {
   it('parsesEveryServerMessageKind', () => {
@@ -60,5 +60,21 @@ describe('deck key arg', () => {
     expect(parseClientMsg(JSON.stringify(ok))).toEqual(ok);
     const bad = { v: 1, token: 't', t: 'deck.save', pages: [[{ ...key, arg: 5 }]] };
     expect(parseClientMsg(JSON.stringify(bad))).toBeNull();
+  });
+});
+
+describe('key pictures', () => {
+  const key = { id: 'k', label: 'Mic', icon: 'mic', color: '#fff', kind: 'mic' };
+  it('accepts small raster data URLs and keys without one', () => {
+    expect(isKeyImage('data:image/png;base64,iVBORw0KGgo=')).toBe(true);
+    expect(isKeyImage('data:image/webp;base64,UklGRg==')).toBe(true);
+    expect(isDeckKey({ ...key, image: 'data:image/jpeg;base64,/9j/4AAQ' })).toBe(true);
+    expect(isDeckKey(key)).toBe(true);
+  });
+  it('rejects SVG, other types, links, non-base64 and huge pictures', () => {
+    for (const bad of ['data:image/svg+xml;base64,PHN2Zz4=', 'data:text/html;base64,PGgxPg==', 'https://x.test/a.png', 'data:image/png;base64,<b>', `data:image/png;base64,${'A'.repeat(40000)}`]) {
+      expect(isKeyImage(bad), bad).toBe(false);
+      expect(isDeckKey({ ...key, image: bad }), bad).toBe(false);
+    }
   });
 });

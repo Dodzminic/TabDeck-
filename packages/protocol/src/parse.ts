@@ -41,10 +41,18 @@ function isGame(g: unknown): boolean {
     strOrNull(g.coverUrl) && strOrNull(g.lastPlayed)
   );
 }
+/** Same limit and rules as the laptop: raster only (no SVG, which can carry script), base64, nothing remote. */
+export const MAX_KEY_IMAGE_CHARS = 32000;
+/** All of a deck's pictures together (the laptop refuses a bigger deck). */
+export const MAX_DECK_IMAGE_CHARS = 600000;
+export function isKeyImage(s: unknown): s is string {
+  return isStr(s) && s.length <= MAX_KEY_IMAGE_CHARS && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(s);
+}
 export function isDeckKey(k: unknown): k is DeckKey {
   return (
     isObj(k) && isStr(k.id) && isStr(k.label) && isStr(k.icon) && isStr(k.color) &&
-    (DECK_KINDS as readonly unknown[]).includes(k.kind) && (k.arg === undefined || isStr(k.arg))
+    (DECK_KINDS as readonly unknown[]).includes(k.kind) && (k.arg === undefined || isStr(k.arg)) &&
+    (k.image === undefined || isKeyImage(k.image))
   );
 }
 const isPages = (p: unknown) => Array.isArray(p) && p.every((page) => Array.isArray(page) && page.every(isDeckKey));

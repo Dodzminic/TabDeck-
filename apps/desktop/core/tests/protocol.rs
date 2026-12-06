@@ -55,3 +55,65 @@ fn parse_accepts_fixture_messages() {
         assert!(ClientMsg::parse(&m.to_string()).is_some(), "{m}");
     }
 }
+
+fn deck_save_with_image(image: &str) -> String {
+    serde_json::json!({ "v": 1, "token": "t", "t": "deck.save", "pages": [[
+        { "id": "k1", "label": "Mic", "icon": "mic", "color": "#fff", "kind": "mic", "image": image }
+    ]] })
+    .to_string()
+}
+
+#[test]
+fn keys_may_carry_a_small_raster_picture() {
+    let png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+    let m = ClientMsg::parse(&deck_save_with_image(png)).expect("png accepted");
+    let back = serde_json::to_value(&m).unwrap();
+    assert_eq!(
+        back["pages"][0][0]["image"], png,
+        "the picture is kept, not dropped"
+    );
+    for ok in [
+        "data:image/webp;base64,UklGRg==",
+        "data:image/jpeg;base64,/9j/4AAQ",
+    ] {
+        assert!(
+            ClientMsg::parse(&deck_save_with_image(ok)).is_some(),
+            "{ok}"
+        );
+    }
+}
+
+#[test]
+fn key_pictures_must_be_safe_and_small() {
+    for bad in [
+        "data:image/svg+xml;base64,PHN2Zz4=", // SVG can carry script
+        "data:text/html;base64,PGgxPg==",
+        "https://example.com/a.png",      // no remote fetches
+        "data:image/png;base64,<script>", // not base64
+        "data:image/png,iVBOR",           // not base64-encoded
+    ] {
+        assert!(
+            ClientMsg::parse(&deck_save_with_image(bad)).is_none(),
+            "{bad}"
+        );
+    }
+    let huge = format!("data:image/png;base64,{}", "A".repeat(40_000));
+    assert!(
+        ClientMsg::parse(&deck_save_with_image(&huge)).is_none(),
+        "too big"
+    );
+}
+
+#[test]
+fn a_deck_full_of_pictures_stays_under_the_message_limit() {
+    let img = format!("data:image/webp;base64,{}", "A".repeat(20_000));
+    let keys: Vec<_> = (0..40)
+        .map(|i| serde_json::json!({ "id": format!("k{i}"), "label": "x", "icon": "app", "color": "#fff", "kind": "media", "image": img }))
+        .collect();
+    let msg =
+        serde_json::json!({ "v": 1, "token": "t", "t": "deck.save", "pages": [keys] }).to_string();
+    assert!(
+        ClientMsg::parse(&msg).is_none(),
+        "40 × 20 KB pictures is more than a deck may hold"
+    );
+}

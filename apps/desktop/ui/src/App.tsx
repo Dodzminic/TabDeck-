@@ -122,7 +122,7 @@ function KeysCard() {
             return (
               <li key={k.id}>
                 <button type="button" className="key-row td-press" onClick={() => setEdit(k)}>
-                  <span className="key-chip" style={{ background: k.color }}><Icon name={(k.icon as IconName) ?? 'app'} size={16} /></span>
+                  <span className="key-chip" style={{ background: k.color }}>{k.image ? <img src={k.image} alt="" /> : <Icon name={(k.icon as IconName) ?? 'app'} size={16} />}</span>
                   <span className="grow">
                     <span className="key-label">{k.label || 'Untitled key'}</span>
                     <span className={`sub ${mine && !k.action ? 'todo' : ''}`}>{summary(k)}</span>

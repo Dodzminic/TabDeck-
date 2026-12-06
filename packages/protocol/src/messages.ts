@@ -54,6 +54,8 @@ export type DeckKey = {
    * it; app paths, hotkeys and scripts are only ever set on the laptop.
    */
   arg?: string;
+  /** Optional picture shown instead of the icon: a small PNG, JPEG or WebP as a base64 data URL (see isKeyImage). */
+  image?: string;
 };
 
 export type ErrorCode = 'unauthorized' | 'unknown_key' | 'bad_request';

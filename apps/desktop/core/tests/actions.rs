@@ -25,6 +25,7 @@ fn key(id: &str, kind: DeckKind, arg: Option<&str>) -> DeckKey {
         color: "#8E7CFF".into(),
         kind,
         arg: arg.map(Into::into),
+        image: None,
     }
 }
 
