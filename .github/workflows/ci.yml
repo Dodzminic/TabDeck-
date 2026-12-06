@@ -27,3 +27,53 @@ jobs:
         with: { workspaces: apps/desktop }
       - run: cargo test --manifest-path apps/desktop/core/Cargo.toml
       - run: cargo clippy --manifest-path apps/desktop/core/Cargo.toml --all-targets -- -D warnings
+
+  android:
+    runs-on: ubuntu-latest
+    env:
+      TABDECK_KEYSTORE_BASE64: ${{ secrets.TABDECK_KEYSTORE_BASE64 }}
+      TABDECK_KEYSTORE_PASSWORD: ${{ secrets.TABDECK_KEYSTORE_PASSWORD }}
+      TABDECK_KEY_ALIAS: ${{ secrets.TABDECK_KEY_ALIAS }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: pnpm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @tabdeck/tablet build
+      - run: pnpm --filter @tabdeck/tablet exec cap sync android
+      - name: Use the release key when it's configured
+        run: |
+          if [ -n "$TABDECK_KEYSTORE_BASE64" ]; then
+            echo "$TABDECK_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/tabdeck.jks"
+            echo "TABDECK_KEYSTORE_PATH=$RUNNER_TEMP/tabdeck.jks" >> "$GITHUB_ENV"
+          else
+            echo "No signing secrets: the APK is signed with the debug key."
+          fi
+      - run: ./gradlew assembleRelease --no-daemon --stacktrace
+        working-directory: apps/tablet/android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TabDeck-android
+          path: apps/tablet/android/app/build/outputs/apk/release/*.apk
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: apps/desktop }
+      - run: pnpm install --frozen-lockfile
+      - run: cargo test -p tabdeck-core
+        working-directory: apps/desktop
+      - run: pnpm --filter @tabdeck/desktop tauri build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TabDeck-windows
+          path: apps/desktop/target/release/bundle/nsis/*.exe

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  TabDeck talks to your own laptop over plain ws:// on the local network or the USB loopback (127.0.0.1).
+  Android can't limit cleartext to private address ranges, so it is allowed here; the app only connects to
+  laptops it discovered on the local network or that you typed in, and every message needs the pairing token.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
