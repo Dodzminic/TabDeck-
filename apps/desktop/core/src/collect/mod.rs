@@ -4,3 +4,4 @@ pub mod games;
 pub mod media;
 pub mod stats;
 mod vdf;
+pub mod winperf;

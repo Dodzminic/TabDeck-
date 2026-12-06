@@ -1,4 +1,5 @@
-//! CPU, memory, disk, network and (NVIDIA) GPU readings. Anything unavailable is `None`.
+//! CPU, memory, disk, network, GPU and temperature readings. Anything unavailable is `None`.
+//! On Windows, GPU use and temperature come from the same performance counters Task Manager uses.
 use crate::protocol::Stats;
 use std::time::Instant;
 use sysinfo::{Components, Disks, Networks, System};
@@ -10,6 +11,8 @@ pub struct StatsCollector {
     comps: Option<Components>,
     last: Instant,
     nvml: Option<nvml_wrapper::Nvml>,
+    #[cfg(windows)]
+    perf: super::winperf::Perf,
 }
 
 fn pct(v: f64) -> Option<f64> {
@@ -21,6 +24,26 @@ impl Default for StatsCollector {
     fn default() -> Self {
         Self::new()
     }
+}
+
+/// NVIDIA's management library, from the usual search path or the driver's own folders.
+fn open_nvml() -> Option<nvml_wrapper::Nvml> {
+    if let Ok(n) = nvml_wrapper::Nvml::init() {
+        return Some(n);
+    }
+    #[cfg(windows)]
+    {
+        let sys = std::env::var_os("SystemRoot")
+            .map(|r| std::path::PathBuf::from(r).join(r"System32\nvml.dll"));
+        let pf = std::env::var_os("ProgramFiles")
+            .map(|p| std::path::PathBuf::from(p).join(r"NVIDIA Corporation\NVSMI\nvml.dll"));
+        for p in [sys, pf].into_iter().flatten().filter(|p| p.is_file()) {
+            if let Ok(n) = nvml_wrapper::Nvml::builder().lib_path(p.as_os_str()).init() {
+                return Some(n);
+            }
+        }
+    }
+    None
 }
 
 impl StatsCollector {
@@ -36,7 +59,9 @@ impl StatsCollector {
             disks: Disks::new_with_refreshed_list().ok(),
             comps: Components::new_with_refreshed_list().ok(),
             last: Instant::now(),
-            nvml: nvml_wrapper::Nvml::init().ok(),
+            nvml: open_nvml(),
+            #[cfg(windows)]
+            perf: super::winperf::Perf::new(),
         }
     }
 
@@ -107,6 +132,23 @@ impl StatsCollector {
                 .fold(None, |m: Option<f64>, t| Some(m.map_or(t, |m| m.max(t))))
         });
 
+        #[cfg(windows)]
+        let (gpu, gpu_temp, gpu_name, cpu_temp) = {
+            let (engines, zones) = self.perf.sample();
+            let cpu_temp = cpu_temp.or_else(|| super::winperf::zone_celsius(&zones));
+            match super::winperf::busiest_gpu(&engines, &self.perf.adapters) {
+                Some((a, use_pct)) => {
+                    // NVML gives the NVIDIA GPU's own temperature; other GPUs have none we can read.
+                    let temp = if a.nvidia { self.gpu().1 } else { None };
+                    (Some(use_pct), temp, Some(a.name.clone()), cpu_temp)
+                }
+                None => {
+                    let (g, t, n) = self.gpu();
+                    (g, t, n, cpu_temp)
+                }
+            }
+        };
+        #[cfg(not(windows))]
         let (gpu, gpu_temp, gpu_name) = self.gpu();
         Stats {
             cpu,
