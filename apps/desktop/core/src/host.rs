@@ -22,6 +22,24 @@ pub fn computer_name() -> String {
         .unwrap_or_else(|| "My laptop".into())
 }
 
+/// This computer's private IPv4 addresses, for typing into the tablet by hand.
+pub fn local_addresses() -> Vec<String> {
+    let Ok(nets) = sysinfo::Networks::new_with_refreshed_list() else {
+        return vec![];
+    };
+    let mut out: Vec<String> = nets
+        .values()
+        .flat_map(|n| n.ip_networks().iter().map(|i| i.addr))
+        .filter_map(|a| match a {
+            std::net::IpAddr::V4(v) if v.is_private() => Some(v.to_string()),
+            _ => None,
+        })
+        .collect();
+    out.sort();
+    out.dedup();
+    out
+}
+
 #[derive(Default, Clone)]
 pub struct HostStatus {
     pub usb_devices: Vec<String>,

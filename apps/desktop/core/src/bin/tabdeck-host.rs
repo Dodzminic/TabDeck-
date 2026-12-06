@@ -12,8 +12,17 @@ async fn main() {
         }
     };
     let core = host.core.clone();
-    println!("TabDeck is running on {} (port {}).", core.pc_name(), tabdeck_core::protocol::PORT);
-    let show = |core: &tabdeck_core::server::Core| println!("Pairing code: {}  (type it on the tablet within 2 minutes)", core.start_pairing());
+    println!(
+        "TabDeck is running on {} (port {}).",
+        core.pc_name(),
+        tabdeck_core::protocol::PORT
+    );
+    let show = |core: &tabdeck_core::server::Core| {
+        println!(
+            "Pairing code: {}  (type it on the tablet within 2 minutes)",
+            core.start_pairing()
+        )
+    };
     if core.paired_count() == 0 {
         show(&core);
     }

@@ -26,6 +26,9 @@ pub fn find_adb() -> Option<PathBuf> {
             c.push(d.join("platform-tools").join(exe));
         }
     }
+    if let Some(t) = tools_dir() {
+        c.push(t.join("platform-tools").join(exe));
+    }
     if let Some(l) = std::env::var_os("LOCALAPPDATA") {
         c.push(
             PathBuf::from(l)
@@ -90,4 +93,53 @@ pub async fn watch(port: u16, on_change: impl Fn(&[String]) + Send + 'static) {
         }
         tokio::time::sleep(Duration::from_secs(3)).await;
     }
+}
+
+/// Where "Set up USB" puts Google's platform-tools: `%LOCALAPPDATA%\TabDeck\platform-tools`.
+pub fn tools_dir() -> Option<PathBuf> {
+    std::env::var_os("LOCALAPPDATA").map(|l| PathBuf::from(l).join("TabDeck"))
+}
+
+/// Downloads and unpacks Google's platform-tools (adb) for Windows. Only runs when the person asks for it.
+#[cfg(windows)]
+pub fn install_tools() -> Result<PathBuf, String> {
+    use std::os::windows::process::CommandExt;
+    const URL: &str = "https://dl.google.com/android/repository/platform-tools-latest-windows.zip";
+    let dir = tools_dir().ok_or("no LOCALAPPDATA folder")?;
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let zip = dir.join("platform-tools.zip");
+    // Paths are ours (LOCALAPPDATA), quoted for PowerShell; nothing here comes from the tablet.
+    let q = |p: &std::path::Path| format!("'{}'", p.display().to_string().replace('\'', "''"));
+    let script = format!(
+        "$ProgressPreference='SilentlyContinue'; Invoke-WebRequest -UseBasicParsing -Uri '{URL}' -OutFile {zip}; Expand-Archive -Force -Path {zip} -DestinationPath {dir}; Remove-Item {zip}",
+        zip = q(&zip),
+        dir = q(&dir)
+    );
+    let out = Command::new("powershell.exe")
+        .args([
+            "-NoProfile",
+            "-NonInteractive",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-Command",
+            &script,
+        ])
+        .creation_flags(0x0800_0000)
+        .output()
+        .map_err(|e| e.to_string())?;
+    if !out.status.success() {
+        return Err(String::from_utf8_lossy(&out.stderr).trim().to_string());
+    }
+    let adb = dir.join("platform-tools").join("adb.exe");
+    adb.is_file()
+        .then_some(adb)
+        .ok_or_else(|| "adb.exe wasn't in the download".into())
+}
+
+#[cfg(not(windows))]
+pub fn install_tools() -> Result<PathBuf, String> {
+    Err(
+        "Install Android platform-tools with your package manager (for example: apt install adb)."
+            .into(),
+    )
 }

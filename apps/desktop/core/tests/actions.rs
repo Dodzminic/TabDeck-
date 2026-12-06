@@ -170,3 +170,32 @@ fn script_action_never_uses_shell_interpolation() {
     )
     .is_err());
 }
+
+#[test]
+fn laptop_sets_actions_only_of_the_matching_kind() {
+    let (core, token, rec) = setup(vec![vec![DeckKeyDef {
+        key: key("k9", DeckKind::Script, None),
+        action: None,
+    }]]);
+    let script = Action::Script {
+        program: r"C:\Tools\backup.exe".into(),
+        args: vec!["--now".into()],
+    };
+    assert!(core
+        .set_key_action(
+            "k9",
+            Some(Action::Url {
+                url: "https://example.com".into()
+            })
+        )
+        .is_err());
+    assert!(core
+        .set_key_action("missing", Some(script.clone()))
+        .is_err());
+    core.set_key_action("k9", Some(script.clone())).unwrap();
+    msg(&core, &token, json!({"t":"action.run","keyId":"k9"}));
+    assert_eq!(rec.0.lock().unwrap().as_slice(), &[script]);
+    // The tablet still sees only the key, never the program.
+    let deck = msg(&core, &token, json!({"t":"games.list"}));
+    assert!(!serde_json::to_string(&deck).unwrap().contains("backup"));
+}

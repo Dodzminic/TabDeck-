@@ -24,6 +24,6 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with: { components: clippy }
       - uses: Swatinem/rust-cache@v2
-        with: { workspaces: apps/desktop/core }
+        with: { workspaces: apps/desktop }
       - run: cargo test --manifest-path apps/desktop/core/Cargo.toml
       - run: cargo clippy --manifest-path apps/desktop/core/Cargo.toml --all-targets -- -D warnings

@@ -11,7 +11,10 @@ use crate::{
 use futures_util::{SinkExt, StreamExt};
 use std::{
     path::PathBuf,
-    sync::{Arc, Mutex, MutexGuard},
+    sync::{
+        atomic::{AtomicUsize, Ordering},
+        Arc, Mutex, MutexGuard,
+    },
     time::{Duration, Instant},
 };
 use tokio::{
@@ -39,6 +42,7 @@ pub struct Core {
     latest: Mutex<Latest>,
     tx: broadcast::Sender<ServerBody>,
     runner: Arc<dyn Runner>,
+    connected: AtomicUsize,
 }
 
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -67,6 +71,7 @@ impl Core {
             latest: Mutex::default(),
             tx,
             runner,
+            connected: AtomicUsize::new(0),
         })
     }
 
@@ -92,6 +97,39 @@ impl Core {
     }
     pub fn config(&self) -> Config {
         lock(&self.config).clone()
+    }
+
+    /// Tablets connected and authenticated right now.
+    pub fn connected(&self) -> usize {
+        self.connected.load(Ordering::Relaxed)
+    }
+
+    /// Sets what a key does, from the laptop. The action must match the key's kind.
+    pub fn set_key_action(&self, id: &str, action: Option<Action>) -> Result<(), String> {
+        let mut c = lock(&self.config);
+        let key = c
+            .deck
+            .iter_mut()
+            .flatten()
+            .find(|k| k.key.id == id)
+            .ok_or("no key with that id")?;
+        if let Some(a) = &action {
+            if actions::kind_of(a) != key.key.kind {
+                return Err("that action doesn't fit this kind of key".into());
+            }
+        }
+        key.action = action;
+        self.persist(&c);
+        Ok(())
+    }
+
+    /// Runs a key's saved action from the laptop window, to try it.
+    pub fn test_key(&self, id: &str) -> Result<(), String> {
+        let action = lock(&self.config)
+            .find_key(id)
+            .and_then(|k| k.action.clone())
+            .ok_or("this key has no action yet")?;
+        self.runner.run(&action)
     }
 
     /// Unpairs every tablet. Their tokens stop working at once.
@@ -296,11 +334,33 @@ async fn connection(stream: TcpStream, core: Arc<Core>) {
     let (mut tx, mut rx) = ws.split();
     let mut updates = core.tx.subscribe();
     let mut authed = false;
+    // Counts this connection while it is authenticated.
+    struct Seat<'a>(&'a AtomicUsize, bool);
+    impl Seat<'_> {
+        fn set(&mut self, on: bool) {
+            if on != self.1 {
+                if on {
+                    self.0.fetch_add(1, Ordering::Relaxed);
+                } else {
+                    self.0.fetch_sub(1, Ordering::Relaxed);
+                }
+                self.1 = on;
+            }
+        }
+    }
+    impl Drop for Seat<'_> {
+        fn drop(&mut self) {
+            self.set(false);
+        }
+    }
+    let mut seat = Seat(&core.connected, false);
     loop {
         tokio::select! {
             incoming = rx.next() => match incoming {
                 Some(Ok(Message::Text(t))) => {
-                    for body in core.handle(&t, &mut authed) {
+                    let replies = core.handle(&t, &mut authed);
+                    seat.set(authed);
+                    for body in replies {
                         if tx.send(Message::text(ServerMsg::json(&body))).await.is_err() { return; }
                     }
                 }

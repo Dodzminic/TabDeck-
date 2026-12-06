@@ -11,3 +11,6 @@ apps/tablet/android/app/build/
 apps/tablet/android/.gradle/
 *.keystore
 *.jks
+apps/desktop/target/
+apps/desktop/dist/
+apps/desktop/src-tauri/gen/

@@ -177,3 +177,23 @@ async fn malformed_messages_get_bad_request() {
     .await;
     assert_eq!(recv(&mut ws, 2000).await.unwrap()["code"], "bad_request");
 }
+
+#[tokio::test]
+async fn counts_connected_tablets() {
+    let (core, url, _d) = start().await;
+    assert_eq!(core.connected(), 0);
+    let (ws, token) = paired(&core, &url).await;
+    let mut other = client(&url).await;
+    send(&mut other, json!({"v":1,"token":token,"t":"ping"})).await;
+    until(&mut other, "pong").await;
+    assert_eq!(core.connected(), 2);
+    drop(ws);
+    drop(other);
+    for _ in 0..50 {
+        if core.connected() == 0 {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    assert_eq!(core.connected(), 0);
+}

@@ -141,6 +141,22 @@ pub fn from_tablet(
     }))
 }
 
+/// The kind of key an action belongs to.
+pub fn kind_of(a: &Action) -> DeckKind {
+    match a {
+        Action::App { .. } => DeckKind::App,
+        Action::Url { .. } => DeckKind::Url,
+        Action::Hotkey { .. } => DeckKind::Hotkey,
+        Action::Media { .. } => DeckKind::Media,
+        Action::Volume { .. } => DeckKind::Volume,
+        Action::Mic => DeckKind::Mic,
+        Action::Lock => DeckKind::Lock,
+        Action::Script { .. } => DeckKind::Script,
+        Action::Game { .. } => DeckKind::Game,
+        Action::Claude { .. } => DeckKind::Claude,
+    }
+}
+
 pub fn media_key(cmd: MediaCmd) -> MediaKey {
     match cmd {
         MediaCmd::Play | MediaCmd::Pause => MediaKey::PlayPause,

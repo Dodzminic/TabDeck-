@@ -1,0 +1,18 @@
+[package]
+name = "tabdeck-desktop"
+version = "2.0.0"
+edition = "2021"
+license = "MIT"
+description = "TabDeck for Windows: tray app that connects your tablet"
+publish = false
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tabdeck-core = { path = "../core" }
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-autostart = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-single-instance = "2"
+serde = { version = "1", features = ["derive"] }
