@@ -14,3 +14,4 @@ apps/tablet/android/.gradle/
 apps/desktop/target/
 apps/desktop/dist/
 apps/desktop/src-tauri/gen/
+apps/web/out/

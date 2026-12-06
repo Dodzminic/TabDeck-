@@ -1,4 +1,4 @@
-/** Download links for the latest GitHub release, refreshed every 10 minutes. */
+/** Download links for the latest GitHub release: read at build time, then refreshed in the visitor's browser. */
 export const REPO = 'Dodzminic/TabDeck-';
 export const RELEASES_PAGE = `https://github.com/${REPO}/releases/latest`;
 
@@ -23,8 +23,8 @@ export async function latestDownloads(): Promise<Downloads> {
   try {
     const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {
       headers: { Accept: 'application/vnd.github+json' },
-      next: { revalidate: 600 },
-    } as RequestInit);
+      cache: 'force-cache',
+    });
     return pickDownloads(res.ok ? ((await res.json()) as Release) : null);
   } catch {
     return pickDownloads(null);

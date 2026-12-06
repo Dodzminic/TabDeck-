@@ -2,8 +2,7 @@ import Link from 'next/link';
 import { latestDownloads } from '../lib/releases';
 import { Icon, type IconName } from './icons';
 import { LiveTablet } from './LiveTablet';
-
-export const revalidate = 600;
+import { Downloads } from './Downloads';
 
 const FEATURES: { title: string; text: string; icon: IconName; bg: string }[] = [
   { title: 'Live laptop stats', text: 'CPU, GPU, memory, temperatures, network and disk, updated every second.', icon: 'pulse', bg: 'linear-gradient(145deg,#60a5fa,#2563eb)' },
@@ -22,24 +21,13 @@ const STEPS = [
 
 export default async function Home() {
   const d = await latestDownloads();
-  const v = d.version ? `v${d.version}` : 'latest';
   return (
     <>
       <section className="hero" id="download">
         <div className="hero-text">
           <h1>Your laptop, live on your tablet.</h1>
           <p className="lede">Stats, Claude Code, music, games and Stream Deck–style keys, in a Liquid Glass design. Plug in with USB or connect over Wi-Fi with one tap.</p>
-          <div className="downloads">
-            <a className="dl glass dl-primary" href={d.windows}>
-              <span className="dl-icon"><Icon name="laptop" /></span>
-              <span><b>Download for Windows</b><small>For your laptop · {v} · .exe</small></span>
-            </a>
-            <a className="dl glass" href={d.android}>
-              <span className="dl-icon"><Icon name="tablet" /></span>
-              <span><b>Download for Android</b><small>For your tablet · {v} · .apk</small></span>
-            </a>
-          </div>
-          <p className="fine">Free · Windows 10 and 11 · Android 8+ tablets · <a href={d.notes}>What’s new</a></p>
+          <Downloads initial={d} />
         </div>
         <div className="hero-device">
           <LiveTablet priority />
