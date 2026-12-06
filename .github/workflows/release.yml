@@ -1,0 +1,83 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    env:
+      TABDECK_KEYSTORE_BASE64: ${{ secrets.TABDECK_KEYSTORE_BASE64 }}
+      TABDECK_KEYSTORE_PASSWORD: ${{ secrets.TABDECK_KEYSTORE_PASSWORD }}
+      TABDECK_KEY_ALIAS: ${{ secrets.TABDECK_KEY_ALIAS }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: pnpm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - name: Version from the tag
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          IFS=. read -r MA MI PA <<< "${V%%-*}"
+          echo "TABDECK_VERSION=$V" >> "$GITHUB_ENV"
+          echo "TABDECK_VERSION_CODE=$(( MA * 10000 + MI * 100 + PA ))" >> "$GITHUB_ENV"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @tabdeck/tablet build
+      - run: pnpm --filter @tabdeck/tablet exec cap sync android
+      - name: Use the release key when it's configured
+        run: |
+          if [ -n "$TABDECK_KEYSTORE_BASE64" ]; then
+            echo "$TABDECK_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/tabdeck.jks"
+            echo "TABDECK_KEYSTORE_PATH=$RUNNER_TEMP/tabdeck.jks" >> "$GITHUB_ENV"
+          else
+            echo "::warning::No signing secrets: this APK is signed with the debug key."
+          fi
+      - run: ./gradlew assembleRelease --no-daemon
+        working-directory: apps/tablet/android
+      - run: cp apps/tablet/android/app/build/outputs/apk/release/*.apk "TabDeck-$TABDECK_VERSION.apk"
+      - uses: actions/upload-artifact@v4
+        with: { name: apk, path: 'TabDeck-*.apk' }
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: apps/desktop }
+      - run: pnpm install --frozen-lockfile
+      - name: Version from the tag
+        shell: bash
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          echo "V=$V" >> "$GITHUB_ENV"
+          node -e "const f='apps/desktop/src-tauri/tauri.conf.json';const c=require('./'+f);c.version=process.argv[1];require('fs').writeFileSync(f,JSON.stringify(c,null,2))" "${V%%-*}"
+      - run: cargo test -p tabdeck-core
+        working-directory: apps/desktop
+      - run: pnpm --filter @tabdeck/desktop tauri build
+      - shell: bash
+        run: cp apps/desktop/target/release/bundle/nsis/*.exe "TabDeck-Setup-$V.exe"
+      - uses: actions/upload-artifact@v4
+        with: { name: exe, path: 'TabDeck-Setup-*.exe' }
+
+  publish:
+    needs: [android, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { merge-multiple: true, path: out }
+      - run: cd out && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" out/* --repo "$GITHUB_REPOSITORY" --title "TabDeck ${GITHUB_REF_NAME}" --generate-notes \
+            $([[ "$GITHUB_REF_NAME" == *-* ]] && echo --prerelease)
